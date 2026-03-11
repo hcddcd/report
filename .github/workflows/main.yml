@@ -1,0 +1,122 @@
+import subprocess
+import sys
+import os
+import io
+
+def run_script(script_name):
+    """Exécute un script Python et retourne True en cas de succès"""
+    try:
+        print(f"\n{'='*60}")
+        print(f"Démarrage de l'exécution de: {script_name}")
+        print(f"{'='*60}")
+        
+        # Force l'encodage UTF-8 pour la console
+        env = os.environ.copy()
+        env['PYTHONIOENCODING'] = 'utf-8'
+        
+        # Exécute le script Python avec encodage UTF-8
+        result = subprocess.run(
+            [sys.executable, script_name], 
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding='utf-8',  # Force l'encodage
+            env=env,  # Passe les variables d'environnement
+            errors='replace'  # Remplace les caractères problématiques
+        )
+        
+        print(f"Sortie de {script_name}:")
+        print(result.stdout)
+        
+        if result.stderr:
+            print(f"Erreurs de {script_name}:")
+            print(result.stderr)
+        
+        print(f"\n✓ {script_name} terminé avec succès (code: {result.returncode})")
+        return True
+        
+    except FileNotFoundError:
+        print(f"\n✗ ERREUR: Le fichier {script_name} n'existe pas")
+        return False
+    except subprocess.CalledProcessError as e:
+        print(f"\n✗ ERREUR: {script_name} a échoué avec le code: {e.returncode}")
+        print(f"Sortie d'erreur: {e.stderr}")
+        return False
+    except Exception as e:
+        print(f"\n✗ ERREUR inattendue avec {script_name}: {str(e)}")
+        return False
+
+def main():
+    """Fonction principale qui exécute les scripts en séquence dans l'ordre spécifié"""
+    scripts = [
+        
+       # "doublons.py", 
+        "deepseeklien.py", 
+        "extraarticle.py", 
+        "triarticle.py", 
+        "gmail.py", 
+        "polymarket.py",
+       # "grok.py", 
+        "resume.py", 
+        "financialjuice.py",
+        "positionpotentiel.py", 
+        "ggsheet.py"
+    ]
+    
+    print("Début de l'exécution séquentielle des scripts")
+    print(f"Python utilisé: {sys.executable}")
+    print(f"Répertoire courant: {os.getcwd()}")
+    print(f"Nombre de scripts à exécuter: {len(scripts)}")
+    
+    # Vérifier si les scripts existent avant de démarrer
+    print("\nVérification des fichiers de script...")
+    missing_scripts = []
+    for script in scripts:
+        if not os.path.exists(script):
+            missing_scripts.append(script)
+            print(f"✗ {script} - NON TROUVÉ")
+        else:
+            print(f"✓ {script} - PRÉSENT")
+    
+    if missing_scripts:
+        print(f"\n⚠️ ATTENTION: {len(missing_scripts)} script(s) manquant(s):")
+        for script in missing_scripts:
+            print(f"  - {script}")
+        print("\nVoulez-vous continuer malgré les fichiers manquants? (o/n)")
+        response = input().lower()
+        if response != 'o':
+            print("Arrêt de l'exécution.")
+            sys.exit(1)
+    
+    # Exécuter les scripts dans l'ordre
+    for i, script in enumerate(scripts, 1):
+        print(f"\n{'#'*60}")
+        print(f"Étape {i}/{len(scripts)}: {script}")
+        print(f"{'#'*60}")
+        
+        # Sauter les scripts manquants si l'utilisateur a choisi de continuer
+        if not os.path.exists(script):
+            print(f"⚠️ Script {script} non trouvé - étape ignorée")
+            continue
+            
+        success = run_script(script)
+        
+        if not success:
+            print(f"\n⏹️ Arrêt de la chaîne d'exécution à cause de l'échec de {script}")
+            print("Voulez-vous continuer avec les scripts suivants? (o/n)")
+            response = input().lower()
+            if response != 'o':
+                sys.exit(1)
+            else:
+                print(f"Continuité malgré l'échec de {script}")
+    
+    print(f"\n{'='*60}")
+    print("Tous les scripts ont été traités!")
+    print(f"{'='*60}")
+
+if __name__ == "__main__":
+    # Configure l'encodage de la console
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+    
+    main()
